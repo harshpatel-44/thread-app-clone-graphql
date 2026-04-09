@@ -2,6 +2,7 @@ import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
 import express from "express";
 import cors from "cors";
+import { prisma } from "./lib/db.js";
 
 const PORT = Number(process.env.PORT) || 8000;
 
@@ -15,10 +16,33 @@ const serverInit = async () => {
       type Query {
           hello: String
         }
+      type Mutation {
+        createUser(
+          email: String!
+          firstName: String!
+          lastName: String!
+          password: String!
+        ): Boolean
+      }
     `,
     resolvers: {
       Query: {
         hello: () => "Hello from graphql",
+      },
+      Mutation: {
+        createUser: async (_, { firstName, lastName, email, password }) => {
+          const payload = {
+            firstName,
+            lastName,
+            email,
+            password,
+            salt: "TempSalt",
+          };
+
+          const upload = await prisma.user.create({ data: payload });
+          console.log(upload);
+          return true;
+        },
       },
     },
   });
