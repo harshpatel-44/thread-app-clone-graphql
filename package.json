@@ -1,0 +1,25 @@
+{
+  "name": "insta-thread-backend",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node build/app.js",
+    "dev": "tsc-watch --onSuccess \" npm start \""
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "tsc-watch": "^7.2.0",
+    "typescript": "^6.0.2"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.0",
+    "@as-integrations/express5": "^1.1.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
