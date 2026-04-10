@@ -1,8 +1,8 @@
-import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
-import express from "express";
 import cors from "cors";
-import { prisma } from "./lib/db.js";
+import express from "express";
+import graphQlServerInit from "./graphql/index.js";
+import { UserServices } from "./services/users.js";
 
 const PORT = Number(process.env.PORT) || 8000;
 
@@ -11,45 +11,20 @@ const serverInit = async () => {
   app.use(cors());
   app.use(express.json());
 
-  const server = new ApolloServer({
-    typeDefs: `
-      type Query {
-          hello: String
+  app.use(
+    "/graphql",
+    expressMiddleware(await graphQlServerInit(), {
+      context: async ({ req }) => {
+        const token = req.headers["token"];
+        try {
+          const user = UserServices.decodeToken(token as string);
+          return { user };
+        } catch (e) {
+          return {};
         }
-      type Mutation {
-        createUser(
-          email: String!
-          firstName: String!
-          lastName: String!
-          password: String!
-        ): Boolean
-      }
-    `,
-    resolvers: {
-      Query: {
-        hello: () => "Hello from graphql",
       },
-      Mutation: {
-        createUser: async (_, { firstName, lastName, email, password }) => {
-          const payload = {
-            firstName,
-            lastName,
-            email,
-            password,
-            salt: "TempSalt",
-          };
-
-          const upload = await prisma.user.create({ data: payload });
-          console.log(upload);
-          return true;
-        },
-      },
-    },
-  });
-
-  await server.start();
-
-  app.use("/graphql", expressMiddleware(server));
+    }),
+  );
 
   app.get("/", (req, res) => {
     return res.json({ message: "hello from the tsc server" });

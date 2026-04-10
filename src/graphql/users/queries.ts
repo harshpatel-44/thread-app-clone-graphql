@@ -1,3 +1,4 @@
-export const queries = `
-  health: String!
+export const queries = `#graphql
+  loginUser(email: String! password: String!):String!
+  getLoggedInUserDetails: User
 `;
